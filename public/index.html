@@ -174,7 +174,18 @@
 
   <script>
     const MAX = 5;
-    const iceServers = [{ urls: "stun:stun.l.google.com:19302" }];
+    // Metered TURN relay for phones and strict networks. Paste the credential password below.
+    const TURN_USER = "e85b721537610674e6a340ef";
+    const TURN_PASS = "O755rt5Bo3bZ1NkO";
+    const iceServers = [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun.relay.metered.ca:80" }
+    ];
+    if (TURN_PASS) {
+      ["turn:global.relay.metered.ca:80", "turn:global.relay.metered.ca:80?transport=tcp",
+       "turn:global.relay.metered.ca:443", "turns:global.relay.metered.ca:443?transport=tcp"]
+        .forEach(urls => iceServers.push({ urls, username: TURN_USER, credential: TURN_PASS }));
+    }
     const $ = id => document.getElementById(id);
     const joinBtn = $("join"), leaveBtn = $("leave"), micBtn = $("mic"), camBtn = $("cam");
     const videos = $("videos"), empty = $("empty");
