@@ -1,32 +1,67 @@
-# Multi-Participant WebRTC & WebSocket Video Calling (BSL v1.3.4)
-
-A group video calling app built on **Bonezegei Scripting Language (BSL) v1.3.4**. It uses WebSocket signaling (`app.bzg`) and a WebRTC **mesh** topology in `public/index.html` to support up to **5 simultaneous participants** with **no login required**. Includes a full UI/UX redesign: responsive video grid, status bar, participant counter, and media controls (mic/camera).
-
-- Starter repo: https://github.com/msuit-ph/BSL_WebRTC
-- Runtime: BSL v1.3.4
-- Max participants: 5 (mesh)
-
----
+# Multi-Participant WebRTC & WebSocket Video Calling
 
 ## 1. Project Overview & Group Members
 
-Mesh WebRTC call: each participant opens a `RTCPeerConnection` to every other participant. The BSL server only relays signaling messages (offer/answer/ICE) over WebSocket — media is peer-to-peer.
+**Project Overview:**
+A multi-participant video calling application built on Bonezegei Scripting Language (BSL) v1.3.4. It uses WebRTC mesh topology to connect up to 5 participants simultaneously without requiring a login. The backend (`app.bzg`) serves as a WebSocket signaling server, while the frontend (`public/index.html`) manages peer-to-peer connections and a fully redesigned user interface.
 
-| Name | GitHub Username | Contributions |
-|------|-----------------|---------------|
-| (Your Name) | @yourhandle | Backend `app.bzg` (dynamic peers, targeted relay, disconnect handling), README |
-| (Member 2) | @member2 | Frontend multi-peer map + ICE queues, video grid |
-| (Member 3) | @member3 | UI redesign (header, controls, responsive grid) |
-| (Member 4) | @member4 | Mic/camera toggle logic, testing |
-| (Member 5) | @member5 | Screenshots, terminal logs, QA |
+**Group Members:**
 
-> Solo? Replace the table with one row and note "Solo — tested with 2 devices/accounts."
+| Name | GitHub Username | Specific Contributions |
+| :--- | :--- | :--- |
+| [Your Name] | @[yourhandle] | Backend `app.bzg` signaling (dynamic peers, relay, disconnect) |
+| [Member 2] | @[member2] | Frontend multi-peer map, WebRTC logic in `index.html` |
+| [Member 3] | @[member3] | UI Redesign (header, responsive grid, media controls) |
+
+*(Note: Replace the names above with your actual group members. If working solo, list yourself and note "Solo Status".)*
 
 ---
 
-## 2. Setup & Installation
+## 2. Setup & Installation Guide
 
-### Update BSL to v1.3.4
-**Windows:** Uninstall old BSL → Microsoft Store → install/update *Bonezegei Scripting Language* → verify:
+**1. Update BSL to v1.3.4 (Linux/Codespaces):**
 ```bash
-bonezegei --version   # must print v1.3.4
+wget https://github.com/bonezegei/Bonezegei_Scripting_Language/raw/refs/heads/main/Release/Latest/Bonezegei-x86.deb
+sudo apt update && sudo apt install -y ./Bonezegei-x86.deb
+bonezegei --version # Verify it shows v1.3.4
+
+mkdir -p cert
+openssl req -x509 -newkey rsa:4096 -keyout cert/key.pem -out cert/cert.pem -sha256 -days 365 -nodes -subj "/CN=localhost"
+
+bzg install
+bzg run # (Use 'sudo bzg run' on Linux if binding to port 443)
+
+MAX_PEERS = 5
+peers = {}
+
+server.onConnect("/signal", function(client)
+    // Check capacity
+    count = 0
+    for k in peers { count = count + 1 }
+    if count >= MAX_PEERS {
+        client.send("full")
+        client.close()
+        return
+    }
+    
+    id = "p" + (count + 1)
+    peers[id] = client
+    
+    // Send existing peers to the newcomer, notify others
+    client.send({type:"welcome", id:id, peers:peerList()}.toJson())
+    broadcast({type:"peer-joined", peerId:id}, id)
+
+    // Targeted Relay: Only send to the specified recipient
+    client.onData(function(data)
+        msg = json.parse(data)
+        if msg["to"] != null && peers[msg["to"]] != null {
+            peers[msg["to"]].send(msg.toJson()) 
+        }
+    end)
+
+    // Handle disconnect
+    client.onDisconnect(function()
+        peers.remove(id)
+        broadcast({type:"peer-left", peerId:id}, id)
+    end)
+end)
