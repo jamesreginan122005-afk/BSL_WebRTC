@@ -5,13 +5,13 @@ Guild Camp is a "hunting party" video call for up to five people, built on [msui
 
 | Member | GitHub username | Contributions |
 |---|---|---|
-| _Full name_ | @_username_ | _e.g. signaling server (`app.bzg`)_ |
-| _Full name_ | @_username_ | _e.g. WebRTC client logic_ |
-| _Full name_ | @_username_ | _e.g. UI redesign_ |
-| _Full name_ | @_username_ | _e.g. testing and screenshots_ |
-| _Full name_ | @_username_ | _e.g. documentation_ |
+| Ethan Kirby Nueve | @KIRVY-EK | _e.g. signaling server (`app.bzg`)_ |
+| James Reginan | @jamesreginan122005-afk | _e.g. WebRTC client logic_ |
+| Tito Crisol Jr. | @Crisoulneedsjob22 | _e.g. UI redesign_ |
+| Keenan Yurong | @Waniigator | _e.g. testing and screenshots_ |
+| Ike Lanzaderas | @bloyyy-lanz | _e.g. documentation_ |
+| Jose Joshua Dela Pena | @Jorge-DP | _e.g. documentation_ |
 
-_Delete unused rows. Solo: keep one row and write "Solo project"._
 
 ## 2. Setup & Installation Guide
 Requirements: Bonezegei v1.3.4, OpenSSL, and a modern browser with a camera and microphone.
