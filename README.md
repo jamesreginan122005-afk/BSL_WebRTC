@@ -5,12 +5,12 @@ Guild Camp is a "hunting party" video call for up to five people, built on [msui
 
 | Member | GitHub username | Contributions |
 |---|---|---|
-| Ethan Kirby Nueve | @KIRVY-EK | _e.g. signaling server (`app.bzg`)_ |
-| James Reginan | @jamesreginan122005-afk | _e.g. WebRTC client logic_ |
-| Tito Crisol Jr. | @Crisoulneedsjob22 | _e.g. UI redesign_ |
-| Keenan Yurong | @Waniigator | _e.g. testing and screenshots_ |
-| Ike Lanzaderas | @bloyyy-lanz | _e.g. documentation_ |
-| Jose Joshua Dela Pena | @Jorge-DP | _e.g. documentation_ |
+| Ethan Kirby Nueve | @KIRVY-EK | Backend signaling server (`app.bzg`) |
+| James Reginan | @jamesreginan122005-afk | WebRTC client logic (`index.html`) [Duo] |
+| Tito Crisol Jr. | @Crisoulneedsjob22 |  UI/UX redesign |
+| Keenan Yurong | @Waniigator | Live call testing, feature validation |
+| Ike Lanzaderas | @bloyyy-lanz |  WebRTC client logic (`index.html`) [Duo] |
+| Jose Joshua Dela Pena | @Jorge-DP | README documentation |
 
 
 ## 2. Setup & Installation Guide
@@ -22,7 +22,6 @@ cd BSL_WebRTC
 bonezegei --version
 bzg install
 
-# generate a self-signed certificate (the cert folder is not tracked)
 mkdir cert
 openssl req -x509 -newkey rsa:4096 -nodes -days 365 -keyout cert/key.pem -out cert/cert.pem -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 
