@@ -153,13 +153,9 @@ WebRTC example listening on https://localhost
 
 ## 5. Application Screenshots
 
-**Four hunters in a live call**, two of them with muted mics:
+**Four members in a live call**, two of them with muted mics:
 
 ![Guild Camp with four participants](docs/screenshots/git_2.png)
-
-**Three hunters in a live call:**
-
-![Guild Camp with three participants](docs/screenshots/git1.png)
 
 ## License
 MIT, as in the starter repository.
