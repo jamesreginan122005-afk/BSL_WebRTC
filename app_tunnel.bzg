@@ -1,0 +1,83 @@
+include("lib/http.bzg");
+
+var server = http(8080);
+var MAX = 5;
+var slots = [-1, -1, -1, -1, -1];
+
+var countPeers = function () {
+    var n = 0;
+    for (var i = 0; i < MAX; i = i + 1) {
+        if (slots[i] != -1) {
+            n = n + 1;
+        }
+    }
+    return n;
+};
+
+server.get = function (path, request) {
+    if (path == "/") {
+        server.addHeader("Cache-Control: no-store");
+        server.sendFile("public/index.html");
+    } else {
+        server.sendResponse("Not found", "text/plain", 404);
+    }
+};
+
+server.onConnect = function (clientId, path) {
+    if (path != "/signal") {
+        server.send(clientId, "invalid-path");
+    } else if (countPeers() >= MAX) {
+        server.send(clientId, "full");
+    } else {
+        var list = "";
+        var free = -1;
+        for (var i = 0; i < MAX; i = i + 1) {
+            if (slots[i] != -1) {
+                if (list != "") {
+                    list = list + ",";
+                }
+                list = list + slots[i];
+                server.send(slots[i], "{\"type\":\"peer-joined\",\"peerId\":" + clientId + "}");
+            } else if (free == -1) {
+                free = i;
+            }
+        }
+        slots[free] = clientId;
+        server.send(clientId, "{\"type\":\"welcome\",\"id\":" + clientId + ",\"peers\":[" + list + "]}");
+    }
+};
+
+// Client sends "<targetId>|<json>". Server finds the first "|" (ids are short, so scan 10 chars),
+// then forwards "<senderId>|<original message>" to that target only. The client strips the prefix.
+server.onData = function (message, clientId) {
+    var bar = -1;
+    for (var k = 0; k < 10 && bar == -1; k = k + 1) {
+        if (message[k] == "|") {
+            bar = k;
+        }
+    }
+    if (bar > 0) {
+        var target = substr(message, 0, bar);
+        for (var i = 0; i < MAX; i = i + 1) {
+            if (slots[i] != -1 && slots[i] != clientId && slots[i] == target) {
+                server.send(slots[i], "" + clientId + "|" + message);
+            }
+        }
+    }
+};
+
+server.onDisconnect = function (clientId) {
+    for (var i = 0; i < MAX; i = i + 1) {
+        if (slots[i] == clientId) {
+            slots[i] = -1;
+        }
+    }
+    for (var j = 0; j < MAX; j = j + 1) {
+        if (slots[j] != -1) {
+            server.send(slots[j], "{\"type\":\"peer-left\",\"peerId\":" + clientId + "}");
+        }
+    }
+};
+
+print("WebRTC tunnel server listening on http://localhost:8080");
+server.run();

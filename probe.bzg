@@ -1,0 +1,12 @@
+var a = [1, 2, 3];
+a[1] = 9;
+print(a[1]);
+var s = "12|hello";
+var i = s.indexOf("|");
+print(i);
+print(s.substring(0, i));
+print(s.substring(i + 1));
+print("id:" + 7);
+for (var k = 0; k < 3; k = k + 1) {
+    print(k);
+}
